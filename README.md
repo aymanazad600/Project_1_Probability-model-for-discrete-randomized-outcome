@@ -1,29 +1,37 @@
 # How quickly does an average settle down?
 
-A fair coin has a 50% chance of heads. If you flip it 100 times, how close should the observed proportion be to 50%? What changes when the outcome you care about occurs only once in a hundred trials?
+**Halving the uncertainty in the estimated probability of heads takes four times as many flips.** I tested that prediction in Python, then compared it with a case where even 200,000 observations can leave the average unsettled.
 
-I explored these questions in a mathematical inquiry project at Memorial University of Newfoundland. I used Monte Carlo simulation in Python to compare repeated trials with the predictions of probability theory.
+[MATH 3030 research paper and Python appendix](Project_1.pdf) · Memorial University of Newfoundland
 
-**[Read the study](Project_1.pdf)** · [Simulation code in the appendix](Project_1.pdf#page=13) · [Rare-event example](3.5.png)
+## One run of 10,000 flips
 
-## What the simulations show
+I simulated a fair coin and recalculated the fraction of heads after each flip. The first few flips moved the estimate sharply. By the end of the run, the line was close to 50%.
 
-For independent trials with success probability *p*, the standard deviation of the sample proportion is √(p(1 − p)/n). **Halving that uncertainty takes four times as many observations.** For a fair coin, the standard deviation falls from 5 percentage points at 100 flips to 2.5 points at 400 flips.
+![The running proportion of heads approaches the dashed line at 0.5 over 10,000 trials.](r3.1.png)
 
-![The simulated standard deviation closely follows the theoretical inverse square root curve.](r32.png)
+*Figure 1. The blue line shows the estimate after each flip. The red line marks the true probability.*
 
-| Question | What to look for |
-| --- | --- |
-| [Does the average settle near 0.5?](r3.1.png) | Early swings become smaller as the sample grows. |
-| [What does the error look like?](r3.3.png) | The normalized errors approach a bell-shaped distribution. |
-| [How often do 95% intervals cover the true value?](r34.png) | Coverage varies with sample size and approaches the nominal rate. |
-| [What if the event is rare?](3.5.png) | At a 1% event rate, a few early observations can move the estimate considerably relative to the true rate. |
-| [When can averaging fail?](r36.png) | The Cauchy distribution has no finite mean. Even a long run can show large jumps. |
+## How many more flips?
 
-## Why this matters
+A single run tells us little about how much the result varies from one experiment to the next. I repeated the simulation at several sample sizes and measured the spread of the estimates.
 
-A rate based on a small sample can move sharply even when the underlying process is stable. When comparing two rates, I would show the sample sizes and uncertainty alongside the percentages.
+![Measured standard deviations align with the theoretical curve on logarithmic axes.](r32.png)
 
-The [final report](Project_1.pdf) contains the derivations and NumPy examples. The earlier proposal records the original questions. The completed study focuses on convergence and uncertainty.
+*Figure 2. The simulated spread closely follows the theoretical curve.*
 
-[More projects by Ayman Azad](https://github.com/aymanazad600)
+For a fair coin, the standard deviation of the estimated proportion is 0.5 divided by the square root of the number of flips. At 100 flips it is **5 percentage points**. At 400 flips it falls to **2.5 points**. Doubling the number of flips would only bring it down to about 3.5 points.
+
+## When the average keeps moving
+
+I repeated the calculation with draws from a Cauchy distribution. Look just past 125,000 observations. After a long stretch near zero, the running average jumps again.
+
+![A running average of 200,000 Cauchy draws shows abrupt changes even late in the experiment.](r36.png)
+
+*Figure 3. A long, nearly flat stretch can give a false impression of stability.*
+
+The Cauchy distribution has no finite mean. The guarantee that explains the coin experiment no longer applies. Before reporting an average, I need to understand what generated the data as well as how much I collected.
+
+[One-in-a-hundred events](3.5.png) · [Distribution of errors](r3.3.png) · [Confidence interval coverage](r34.png)
+
+[Ayman Azad · All projects](https://github.com/aymanazad600)
